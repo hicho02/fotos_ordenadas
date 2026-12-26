@@ -1,0 +1,18 @@
+# Solo se versionan los archivos conocidos del programa.
+/*
+!/.gitignore
+!/.gitattributes
+!/.github/
+/.github/*
+!/.github/workflows/
+/.github/workflows/*
+!/.github/workflows/release.yml
+!/fotos.py
+!/vista.py
+!/prueba.py
+!/requirements.txt
+!/FotosEnOrden.spec
+!/LEEME.txt
+!/README.md
+!/Publicar.cmd
+!/sincronizar.py

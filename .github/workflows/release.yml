@@ -1,0 +1,45 @@
+name: Publicar Fotos en orden
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    timeout-minutes: 18
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+          cache: pip
+      - name: Instalar dependencias
+        run: python -m pip install -r requirements.txt pyinstaller==6.22.3
+      - name: Probar el código fuente
+        run: python prueba.py
+      - name: Compilar Windows x64
+        run: python -m PyInstaller --noconfirm FotosEnOrden.spec
+      - name: Probar el ejecutable y calcular SHA-256
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath .\dist\FotosEnOrden.exe -ArgumentList '--prueba' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw 'El ejecutable no superó las pruebas' }
+          $hash = (Get-FileHash .\dist\FotosEnOrden.exe -Algorithm SHA256).Hash.ToLower()
+          "$hash  FotosEnOrden.exe" | Set-Content -Encoding ascii SHA256SUMS.txt
+      - name: Crear release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = "v1.0.$([int]$env:GITHUB_RUN_NUMBER - 1)"
+          $tip = gh api "repos/$env:GITHUB_REPOSITORY/commits/main" --jq .sha
+          if ($LASTEXITCODE -ne 0) { throw 'No se pudo validar main' }
+          if ($tip -ne $env:GITHUB_SHA) { Write-Host 'Hay una compilación más reciente'; exit 0 }
+          gh release create $version dist/FotosEnOrden.exe SHA256SUMS.txt LEEME.txt --target $env:GITHUB_SHA --title "Fotos en orden $version" --generate-notes --notes 'Windows x64: descarga FotosEnOrden.exe. No necesitas instalar Python. Para macOS o Linux descarga el código fuente y consulta LEEME.txt.'

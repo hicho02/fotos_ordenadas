@@ -1,0 +1,38 @@
+FOTOS EN ORDEN
+
+Windows x64: abre FotosEnOrden.exe con doble clic. No requiere instalar Python.
+
+1. Conserva un respaldo. Elige la carpeta de origen. Se incluyen las subcarpetas.
+2. Revisa el destino. Por defecto se propone Fotos organizadas en el origen. Puedes cambiarlo a otra carpeta o disco. Si está dentro del origen, se excluye del análisis. Usa una carpeta nueva o dedicada.
+3. Elige cómo agrupar las fotos y videos dentro de cada año:
+   Mes a mes: hasta 12 subcarpetas (01 Enero a 12 Diciembre).
+   Trimestre: hasta 4 (01 Enero-Marzo, 02 Abril-Junio, 03 Julio-Septiembre y 04 Octubre-Diciembre).
+   Cuatrimestre (predeterminado): hasta 3 (01 Enero-Abril, 02 Mayo-Agosto y 03 Septiembre-Diciembre).
+   Semestre: hasta 2 (01 Enero-Junio y 02 Julio-Diciembre).
+   Solo año: ninguna subcarpeta, los archivos quedan directamente en el año.
+   Pulsa Analizar archivos. Cada opción muestra las carpetas nuevas previstas dentro del destino, incluidos años y Otros si hacen falta. No se cuenta la carpeta raíz de destino, las carpetas que ya existen ni los periodos vacíos. Cambia de opción sin repetir el análisis. Si modificas archivos fuera del programa, vuelve a analizar. El análisis no mueve archivos.
+4. Pulsa Mover archivos y confirma la ruta. No edites los originales ni desconectes el disco durante el proceso. Detener permite terminar el archivo en curso; no deshace movimientos anteriores. Para continuar, analiza de nuevo.
+
+Fecha de captura: Solo metadatos (predeterminado) usa DateTimeOriginal de EXIF en fotografías y las fechas internas de los videos. Metadatos + nombre solo consulta el nombre del archivo si falta una fecha válida en los metadatos. Reconoce IMG_20240131_153000, IMG-20240131-WA0001, 2024-01-31 y 31-01-2024, también con puntos, espacios o guiones bajos (años 1900 a 2099). Si hay fechas distintas en el nombre o no hay fecha válida, va a Otros. No se usa la fecha del sistema ni el nombre de la carpeta. Cambiar el criterio requiere volver a analizar.
+
+Para reclasificar una biblioteca, elige la carpeta raíz que contiene los años y Otros como origen y pulsa Usar origen en Destino. Selecciona el mismo periodo que antes y Solo metadatos para enviar a Otros los archivos que dependían del nombre. En el modo combinado también se revisa Otros. Se incluyen todas las subcarpetas. No se mueven los archivos que ya están en su sitio ni se borran carpetas vacías. Revisa la vista previa antes de confirmar. Si vuelves a cambiar de modo, no se recuperan los nombres anteriores de archivos renombrados por colisiones. Una imagen legible sin fecha válida va a Otros. Los archivos ilegibles permanecen donde están. No se siguen enlaces simbólicos ni se borran carpetas vacías.
+
+Formatos: JPG, JPEG, JPE, JFIF, PNG, WebP, TIF, TIFF, HEIC, HEIF, AVIF, BMP, GIF y MPO. También se mueven videos MOV y MP4 sin convertirlos. Se prioriza la fecha QuickTime de grabación, luego la etiqueta de fecha y finalmente la creación interna del contenedor o pista (normalmente UTC, puede reflejar una exportación). Sin fecha se envían a Otros. Los videos ilegibles se dejan en el origen. No se mueven RAW ni archivos auxiliares como XMP. Los archivos homónimos se numeran; no se eliminan duplicados. El análisis lee metadatos en paralelo (hasta 8 hilos). En el mismo volumen se mueve directamente sin copiar el contenido, con protección contra sobrescritura. En Windows se cambia la ruta; en macOS/Linux se crea un enlace físico y se retira la ruta antigua. Entre volúmenes o si el sistema no permite el método rápido, se copia y comprueba el contenido con SHA-256 antes de retirar el original. En ese caso se necesita espacio para la copia. Si falla el borrado puede quedar una copia adicional. El registro CSV del destino incluye rutas de origen, destino y resultado; guárdalo de forma privada.
+
+EJECUTAR EL CÓDIGO FUENTE
+Windows, macOS o Linux con entorno gráfico, Python 3.13 y Tkinter. En Debian/Ubuntu puede hacer falta instalar python3-tk y python3-venv. Desde la carpeta extraída:
+
+macOS/Linux:
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python fotos.py
+
+Windows:
+py -3.13 -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python fotos.py
+
+Prueba con imágenes temporales: ejecuta prueba.py con el mismo intérprete.
+Para compilar en Windows con el entorno activado:
+python -m pip install pyinstaller
+python -m PyInstaller FotosEnOrden.spec
