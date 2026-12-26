@@ -32,11 +32,3 @@ python -m pip install -r requirements.txt
 python prueba.py
 python fotos.py
 ```
-
-## Publicar cambios
-
-En el equipo del propietario, con Git, GitHub CLI autenticada y Python 3.13, abre `Publicar.cmd`. La opción **1** envía los cambios de los archivos conocidos del proyecto. La opción **2** también publica los cambios pendientes al iniciar y los siguientes tras 60 segundos sin editar, mientras la ventana siga abierta. Detén la sesión con Ctrl+C. No existe sincronización en segundo plano al cerrar la ventana.
-
-Cada push a `main` inicia GitHub Actions: pruebas, compilación para Windows x64, prueba del ejecutable y publicación de una release `v1.0.N` con el ejecutable, el manual y `SHA256SUMS.txt`. Si las pruebas fallan, el código queda en GitHub pero no se publica el binario. Los números pueden saltar si falla una ejecución. GitHub genera los paquetes del código fuente automáticamente.
-
-El sincronizador no añade archivos nuevos, fotos, registros, ejecutables ni cambios del flujo de Actions. No guardes credenciales en el código. Para incorporar módulos nuevos, revisa `.gitignore`, `FILES` en `sincronizar.py` y usa Git manualmente. El ejecutable local no se reemplaza al publicar: descarga el actualizado desde Releases.
