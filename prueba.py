@@ -31,21 +31,21 @@ def test(m):
         assert m.period(day,12)==Path('2025')
         assert m.period(day,3)==Path('2025',('01 Enero-Marzo','02 Abril-Junio','03 Julio-Septiembre','04 Octubre-Diciembre')[(month-1)//3])
     with TemporaryDirectory() as temp:
-        dst=Path(temp); (dst/'2025'/'01 Enero-Marzo').mkdir(parents=True)
+        dst=Path(temp).resolve(); (dst/'2025'/'01 Enero-Marzo').mkdir(parents=True)
         sample=[(None,m.period(date(2025,i,1),1),None) for i in range(1,13)] + [(None,Path('Otros'),None)]
         options=m.plans(sample,dst)
         assert [len(options[i][2]) for i in (1,3,4,6,12)]==[13,4,4,3,1]
         assert options[3][1][Path('2025/01 Enero-Marzo')]==3
     for mode, folder in [(1,'07 Julio'),(3,'03 Julio-Septiembre'),(4,'02 Mayo-Agosto'),(6,'02 Julio-Diciembre'),(12,'')]:
         with TemporaryDirectory() as temp:
-            src=Path(temp); dst=src/'Salida'; stop=Event()
+            src=Path(temp).resolve(); dst=src/'Salida'; stop=Event()
             pic=Image.new('RGB',(16,16)); ex=Image.Exif(); ex[34665]={36867:'2020:07:01 01:02:03'}
             pic.save(src/'julio.jpg',exif=ex); pic.save(src/'sin.jpg')
             rows,errors=m.scan(src,dst,stop,lambda x:None,mode)
             assert not errors and m.organize(rows,dst,stop,lambda x:None)[:2]==(2,[])
             assert (dst/'2020'/folder/'julio.jpg').is_file() and (dst/'Otros/sin.jpg').is_file()
     with TemporaryDirectory() as temp:
-        src = Path(temp); dst = src/'Salida'; sub = src/'Año'/'Viaje'; sub.mkdir(parents=True)
+        src = Path(temp).resolve(); dst = src/'Salida'; sub = src/'Año'/'Viaje'; sub.mkdir(parents=True)
         pic = Image.new('RGB',(20,20),'blue')
         cases = [('a.jpg',1),('b.heic',4),('a.jpeg',5),('c.png',8),('d.webp',9),('e.tiff',12)]
         for name, month in cases:
@@ -72,7 +72,7 @@ def test(m):
         stop.set(); assert not m.scan(src,dst,stop,report)[0]
     import av
     with TemporaryDirectory() as temp:
-        src=Path(temp); dst=src/'Destino'; sub=src/'Viaje'; sub.mkdir()
+        src=Path(temp).resolve(); dst=src/'Destino'; sub=src/'Viaje'; sub.mkdir()
         cases = [('uno.MOV', {'com.apple.quicktime.creationdate':'2024-04-30T23:00:00-0600', 'creation_time':'2024-05-01T05:00:00Z'}, Path('2024',m.BLOCKS[0])),
                  ('dos.mp4', {'creation_time':'2022-09-01T11:00:00Z'}, Path('2022',m.BLOCKS[2])),
                  ('tres.MP4', {}, Path('Otros'))]
@@ -95,7 +95,7 @@ def test(m):
             assert (dst/rel/name).read_bytes()==saved[name] and not (sub/name).exists()
         assert (src/'roto.mov').exists()
     with TemporaryDirectory() as temp:
-        src=Path(temp); dst=src/'Salida'; dst.mkdir(); stop=Event()
+        src=Path(temp).resolve(); dst=src/'Salida'; dst.mkdir(); stop=Event()
         for i in range(90): pic.save(src/f'{i}.jpg')
         rows,errors=m.scan(src,dst,stop,report)
         assert len(rows)==90 and not errors
